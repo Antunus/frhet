@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML DOM Values Access</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #4a5568;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+        
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .grid, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result {
+            background: #e6fffa;
+            border: 2px solid #38b2ac;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .code-display {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 15px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .dom-demo {
+            background: #f0fff4;
+            border: 2px solid #38a169;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .demo-element {
+            background: #e6fffa;
+            border: 1px solid #38b2ac;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            position: relative;
+        }
+        
+        .demo-element::before {
+            content: attr(data-info);
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .highlight {
+            background: #fef5e7 !important;
+            border: 2px solid #ed8936 !important;
+            transform: scale(1.02);
+            transition: all 0.3s ease;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 12px;
+        }
+        
+        .data-table th, .data-table td {
+            border: 1px solid #e2e8f0;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        .data-table th {
+            background: #667eea;
+            color: white;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background: #f8f9ff;
+        }
+        
+        .object-display {
+            background: #f0fff4;
+            border: 1px solid #38a169;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+        
+        .array-display {
+            background: #fef5e7;
+            border: 1px solid #ed8936;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+        
+        #dynamicContent {
+            min-height: 100px;
+            background: #f7fafc;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 Accessing Values with HTML DOM Structure</h1>
+        
+        <!-- DOM Access Methods Section -->
+        <div class="section">
+            <h2>🎯 DOM Element Access Methods</h2>
+            <p>Learn different ways to select and access DOM elements and their values:</p>
+            
+            <!-- Demo HTML Structure -->
+            <div class="dom-demo">
+                <h3>Demo HTML Structure:</h3>
+                <div id="demoContainer" data-info="Container">
+                    <h3 id="mainTitle" class="title" data-info="H3#mainTitle">Welcome to DOM Demo</h3>
+                    <p class="description" data-info="P.description">This is a demonstration paragraph.</p>
+                    <input type="text" id="userInput" placeholder="Enter your name" data-info="Input#userInput" value="John Doe">
+                    <select id="colorSelect" data-info="Select#colorSelect">
+                        <option value="red">Red</option>
+                        <option value="blue" selected>Blue</option>
+                        <option value="green">Green</option>
+                    </select>
+                    <ul id="itemList" class="list" data-info="UL#itemList">
+                        <li data-value="item1">First Item</li>
+                        <li data-value="item2">Second Item</li>
+                        <li data-value="item3">Third Item</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="grid-3">
+                <button onclick="demonstrateGetElementById()">getElementById</button>
+                <button onclick="demonstrateGetElementsByClass()">getElementsByClassName</button>
+                <button onclick="demonstrateGetElementsByTag()">getElementsByTagName</button>
+                <button onclick="demonstrateQuerySelector()">querySelector</button>
+                <button onclick="demonstrateQuerySelectorAll()">querySelectorAll</button>
+                <button onclick="showDOMAccessCode()">Show DOM Code</button>
+            </div>
+            
+            <div id="domResults" class="result" style="display: none;"></div>
+            <div id="domCode" class="code-display" style="display: none;"></div>
+        </div>
+        
+        <!-- Value Extraction Section -->
+        <div class="section">
+            <h2>💎 Extracting Values from DOM Elements</h2>
+            <p>Get different types of values from DOM elements:</p>
+            
+            <div class="grid">
+                <div>
+                    <h3>Element Selection:</h3>
+                    <div class="input-group">
+                        <label>Select Element:</label>
+                        <select id="elementSelect">
+                            <option value="mainTitle">Main Title (H3)</option>
+                            <option value="userInput">User Input (Input)</option>
+                            <option value="colorSelect">Color Select (Select)</option>
+                            <option value="description">Description (P)</option>
+                            <option value="itemList">Item List (UL)</option>
+                        </select>
+                    </div>
+                    <button onclick="extractElementValues()">Extract Values</button>
+                    <button onclick="showValueExtractionCode()">Show Code</button>
+                </div>
+                
+                <div>
+                    <h3>Value Modification:</h3>
+                    <div class="input-group">
+                        <label>New Content:</label>
+                        <input type="text" id="newContent" placeholder="Enter new content">
+                    </div>
+                    <div class="input-group">
+                        <label>Property to Change:</label>
+                        <select id="propertySelect">
+                            <option value="textContent">Text Content</option>
+                            <option value="innerHTML">Inner HTML</option>
+                            <option value="value">Value</option>
+                            <option value="className">Class Name</option>
+                        </select>
+                    </div>
+                    <button onclick="modifyElementValue()">Modify Element</button>
+                </div>
+            </div>
+            
+            <div id="valueResults" class="result" style="display: none;"></div>
+            <div id="valueCode" class="code-display" style="display: none;"></div>
+        </div>
+        
+        <!-- Objects and Arrays with DOM Section -->
+        <div class="section">
+            <h2>🏗️ Objects & Arrays with DOM Integration</h2>
+            <p>Create objects and arrays, then display them in the DOM structure:</p>
+            
+            <div class="grid">
+                <div>
+                    <h3>Create Data Structure:</h3>
+                    <div class="input-group">
+                        <label>Data Type:</label>
+                        <select id="dataType">
+                            <option value="object">Object</option>
+                            <option value="array">Array</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Variable Name:</label>
+                        <input type="text" id="variableName" placeholder="myData" value="studentInfo">
+                    </div>
+                    <div class="input-group">
+                        <label>Data Content (JSON):</label>
+                        <textarea id="dataContent" rows="6" placeholder='{"name": "John", "age": 25}'>{"name": "Alice Johnson", "age": 22, "courses": ["Math", "Physics", "Chemistry"], "grades": {"Math": "A", "Physics": "B+", "Chemistry": "A-"}}</textarea>
+                    </div>
+                    <button onclick="createDataStructure()">Create Structure</button>
+                    <button onclick="showDataCode()">Show Code</button>
+                </div>
+                
+                <div>
+                    <h3>DOM Display Options:</h3>
+                    <div class="input-group">
+                        <label>Display Format:</label>
+                        <select id="displayFormat">
+                            <option value="table">HTML Table</option>
+                            <option value="list">Unordered List</option>
+                            <option value="cards">Card Layout</option>
+                            <option value="json">JSON Format</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Access Method:</label>
+                        <select id="accessMethod">
+                            <option value="keys">Object Keys</option>
+                            <option value="values">Object Values</option>
+                            <option value="entries">Key-Value Pairs</option>
+                            <option value="index">Array Index Access</option>
+                            <option value="join">Array Join</option>
+                            <option value="pop">Array Pop Demo</option>
+                        </select>
+                    </div>
+                    <button onclick="displayInDOM()">Display in DOM</button>
+                    <button onclick="accessDataValues()">Access Values</button>
+                </div>
+            </div>
+            
+            <div id="dynamicContent"></div>
+            <div id="dataResults" class="result" style="display: none;"></div>
+            <div id="dataCode" class="code-display" style="display: none;"></div>
+        </div>
+        
+        <!-- Interactive DOM Manipulation Section -->
+        <div class="section">
+            <h2>⚡ Interactive DOM Manipulation</h2>
+            <p>Combine objects, arrays, and DOM manipulation in real-time:</p>
+            
+            <div class="grid">
+                <div>
+                    <h3>Add New Data:</h3>
+                    <div class="input-group">
+                        <label>Key/Property:</label>
+                        <input type="text" id="newKey" placeholder="email">
+                    </div>
+                    <div class="input-group">
+                        <label>Value:</label>
+                        <input type="text" id="newValue" placeholder="alice@example.com">
+                    </div>
+                    <button onclick="addProperty()">Add Property</button>
+                    <button onclick="removeProperty()">Remove Property</button>
+                </div>
+                
+                <div>
+                    <h3>Array Operations:</h3>
+                    <div class="input-group">
+                        <label>Array Element:</label>
+                        <input type="text" id="arrayElement" placeholder="New Course">
+                    </div>
+                    <button onclick="pushToArray()">Push Element</button>
+                    <button onclick="popFromArray()">Pop Element</button>
+                    <button onclick="joinArrayDisplay()">Join & Display</button>
+                </div>
+            </div>
+            
+            <div id="interactiveResults" class="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global storage for data structures
+        let dataStorage = {};
+        let currentData = null;
+        let currentDataName = '';
+        
+        // ===== DOM ACCESS METHODS =====
+        
+        function demonstrateGetElementById() {
+            const element = document.getElementById('mainTitle');
+            highlightElement(element);
+            
+            const result = `🎯 getElementById() Method:
+
+Method: document.getElementById('mainTitle')
+Returns: Single element with matching ID
+
+Element Found:
+• Tag Name: ${element.tagName}
+• ID: ${element.id}
+• Text Content: "${element.textContent}"
+• Class Name: "${element.className}"
+
+Properties Available:
+• element.textContent: "${element.textContent}"
+• element.innerHTML: "${element.innerHTML}"
+• element.id: "${element.id}"
+• element.className: "${element.className}"`;
+            
+            showResult('domResults', result);
+        }
+        
+        function demonstrateGetElementsByClass() {
+            const elements = document.getElementsByClassName('description');
+            highlightElement(elements[0]);
+            
+            const result = `🎯 getElementsByClassName() Method:
+
+Method: document.getElementsByClassName('description')
+Returns: HTMLCollection (array-like object)
+
+Elements Found: ${elements.length}
+
+First Element:
+• Tag Name: ${elements[0].tagName}
+• Class Name: "${elements[0].className}"
+• Text Content: "${elements[0].textContent}"
+
+Access Methods:
+• elements[0] - First element
+• elements.length - Number of elements
+• Array.from(elements) - Convert to array`;
+            
+            showResult('domResults', result);
+        }
+        
+        function demonstrateGetElementsByTag() {
+            const elements = document.getElementsByTagName('li');
+            elements[1].classList.add('highlight');
+            
+            setTimeout(() => {
+                elements[1].classList.remove('highlight');
+            }, 3000);
+            
+            const result = `🎯 getElementsByTagName() Method:
+
+Method: document.getElementsByTagName('li')
+Returns: HTMLCollection of all <li> elements
+
+Elements Found: ${elements.length}
+
+All List Items:
+${Array.from(elements).map((el, index) => `${index + 1}. "${el.textContent}" (data-value: ${el.getAttribute('data-value')})`).join('\n')}
+
+Loop Through Elements:
+for (let i = 0; i < elements.length; i++) {
+    console.log(elements[i].textContent);
+}`;
+            
+            showResult('domResults', result);
+        }
+        
+        function demonstrateQuerySelector() {
+            const element = document.querySelector('#colorSelect');
+            highlightElement(element);
+            
+            const result = `🎯 querySelector() Method:
+
+Method: document.querySelector('#colorSelect')
+Returns: First matching element (or null)
+
+Element Found:
+• Tag Name: ${element.tagName}
+• ID: ${element.id}
+• Selected Value: "${element.value}"
+• Selected Index: ${element.selectedIndex}
+
+CSS Selectors Supported:
+• '#id' - By ID
+• '.class' - By class
+• 'tag' - By tag name
+• '[attribute]' - By attribute
+• 'parent > child' - Direct child
+• 'ancestor descendant' - Any descendant`;
+            
+            showResult('domResults', result);
+        }
+        
+        function demonstrateQuerySelectorAll() {
+            const elements = document.querySelectorAll('li[data-value]');
+            elements.forEach(el => el.classList.add('highlight'));
+            
+            setTimeout(() => {
+                elements.forEach(el => el.classList.remove('highlight'));
+            }, 3000);
+            
+            const result = `🎯 querySelectorAll() Method:
+
+Method: document.querySelectorAll('li[data-value]')
+Returns: NodeList (array-like object)
+
+Elements Found: ${elements.length}
+
+All Matching Elements:
+${Array.from(elements).map((el, index) => `${index + 1}. "${el.textContent}" (data-value: "${el.getAttribute('data-value')}")`).join('\n')}
+
+NodeList Methods:
+• elements.forEach() - Loop through elements
+• elements[index] - Access by index
+• elements.length - Number of elements
+• Array.from(elements) - Convert to array`;
+            
+            showResult('domResults', result);
+        }
+        
+        function showDOMAccessCode() {
+            const code = `
+// ===== DOM ELEMENT ACCESS METHODS =====
+
+// 1. getElementById - Get single element by ID
+const titleElement = document.getElementById('mainTitle');
+console.log(titleElement.textContent); // "Welcome to DOM Demo"
+
+// 2. getElementsByClassName - Get elements by class name
+const descriptions = document.getElementsByClassName('description');
+console.log(descriptions.length); // Number of elements
+console.log(descriptions[0].textContent); // First element's text
+
+// 3. getElementsByTagName - Get elements by tag name
+const listItems = document.getElementsByTagName('li');
+for (let i = 0; i < listItems.length; i++) {
+    console.log(\`Item \${i + 1}: \${listItems[i].textContent}\`);
+}
+
+// 4. querySelector - Get first matching element (CSS selector)
+const firstListItem = document.querySelector('li');
+const elementById = document.querySelector('#userInput');
+const elementByClass = document.querySelector('.description');
+const elementByAttribute = document.querySelector('[data-value="item1"]');
+
+// 5. querySelectorAll - Get all matching elements
+const allListItems = document.querySelectorAll('li');
+const elementsWithDataValue = document.querySelectorAll('[data-value]');
+
+// Loop through NodeList
+allListItems.forEach((item, index) => {
+    console.log(\`\${index + 1}: \${item.textContent}\`);
+});
+
+// 6. Element Properties and Values
+const inputElement = document.getElementById('userInput');
+console.log(inputElement.value);        // Input value
+console.log(inputElement.placeholder);  // Placeholder text
+console.log(inputElement.type);         // Input type
+
+const selectElement = document.getElementById('colorSelect');
+console.log(selectElement.value);           // Selected value
+console.log(selectElement.selectedIndex);   // Selected index
+console.log(selectElement.options.length);  // Number of options
+
+// 7. Element Content Access
+const titleEl = document.getElementById('mainTitle');
+console.log(titleEl.textContent);  // Text content only
+console.log(titleEl.innerHTML);    // HTML content
+console.log(titleEl.outerHTML);    // Element + HTML content
+
+// 8. Attribute Access
+const listItem = document.querySelector('li[data-value]');
+console.log(listItem.getAttribute('data-value'));
+console.log(listItem.hasAttribute('data-value'));
+listItem.setAttribute('data-new', 'newValue');
+            `;
+            
+            document.getElementById('domCode').textContent = code;
+            document.getElementById('domCode').style.display = 'block';
+        }
+        
+        // ===== VALUE EXTRACTION =====
+        
+        function extractElementValues() {
+            const elementId = document.getElementById('elementSelect').value;
+            const element = document.getElementById(elementId);
+            
+            if (!element) {
+                alert('Element not found!');
+                return;
+            }
+            
+            highlightElement(element);
+            
+            let result = `💎 Value Extraction from Element: ${elementId}
+
+Element Type: ${element.tagName}
+Element ID: ${element.id || 'No ID'}
+Element Classes: ${element.className || 'No classes'}
+
+Content Values:
+• textContent: "${element.textContent}"
+• innerHTML: "${element.innerHTML}"`;
+
+            // Add specific properties based on element type
+            if (element.tagName === 'INPUT') {
+                result += `
+• value: "${element.value}"
+• placeholder: "${element.placeholder}"
+• type: "${element.type}"`;
+            } else if (element.tagName === 'SELECT') {
+                result += `
+• value: "${element.value}"
+• selectedIndex: ${element.selectedIndex}
+• options.length: ${element.options.length}`;
+            }
+            
+            // Add attributes
+            const attributes = Array.from(element.attributes);
+            if (attributes.length > 0) {
+                result += `
+
+Attributes:
+${attributes.map(attr => `• ${attr.name}: "${attr.value}"`).join('\n')}`;
+            }
+            
+            // Add data attributes
+            const dataAttrs = Array.from(element.attributes).filter(attr => attr.name.startsWith('data-'));
+            if (dataAttrs.length > 0) {
+                result += `
+
+Data Attributes:
+${dataAttrs.map(attr => `• ${attr.name}: "${attr.value}"`).join('\n')}`;
+            }
+            
+            showResult('valueResults', result);
+        }
+        
+        function modifyElementValue() {
+            const elementId = document.getElementById('elementSelect').value;
+            const newContent = document.getElementById('newContent').value;
+            const property = document.getElementById('propertySelect').value;
+            
+            const element = document.getElementById(elementId);
+            
+            if (!element || !newContent) {
+                alert('Please select an element and enter new content.');
+                return;
+            }
+            
+            const oldValue = element[property];
+            element[property] = newContent;
+            
+            highlightElement(element);
+            
+            const result = `⚡ Element Modified Successfully!
+
+Element: ${elementId}
+Property Changed: ${property}
+Old Value: "${oldValue}"
+New Value: "${newContent}"
+
+JavaScript Code Used:
+document.getElementById('${elementId}').${property} = "${newContent}";`;
+            
+            showResult('valueResults', result);
+        }
+        
+        function showValueExtractionCode() {
+            const code = `
+// ===== VALUE EXTRACTION FROM DOM ELEMENTS =====
+
+// 1. Text Content Extraction
+const title = document.getElementById('mainTitle');
+const textContent = title.textContent;  // Plain text only
+const innerHTML = title.innerHTML;      // HTML content
+const outerHTML = title.outerHTML;      // Element + content
+
+// 2. Form Element Values
+const input = document.getElementById('userInput');
+const inputValue = input.value;         // User input value
+const placeholder = input.placeholder;  // Placeholder text
+
+const select = document.getElementById('colorSelect');
+const selectedValue = select.value;     // Selected option value
+const selectedIndex = select.selectedIndex; // Selected option index
+const selectedText = select.options[select.selectedIndex].text;
+
+// 3. Attribute Values
+const element = document.querySelector('[data-value]');
+const dataValue = element.getAttribute('data-value');
+const hasAttribute = element.hasAttribute('data-info');
+
+// 4. CSS and Style Values
+const computedStyle = window.getComputedStyle(element);
+const backgroundColor = computedStyle.backgroundColor;
+const fontSize = computedStyle.fontSize;
+
+// 5. Collection Values (Multiple Elements)
+const listItems = document.querySelectorAll('li');
+const itemTexts = Array.from(listItems).map(item => item.textContent);
+const itemValues = Array.from(listItems).map(item => item.getAttribute('data-value'));
+
+// 6. Element Properties
+console.log('Element Tag:', element.tagName);
+console.log('Element ID:', element.id);
+console.log('Element Classes:', element.className);
+console.log('Element Parent:', element.parentElement.tagName);
+console.log('Element Children:', element.children.length);
+
+// 7. Form Data Extraction
+function extractFormData(formId) {
+    const form = document.getElementById(formId);
+    const formData = new FormData(form);
+    const data = {};
+    
+    for (let [key, value] of formData.entries()) {
+        data[key] = value;
+    }
+    
+    return data;
+}
+
+// 8. List/Array Extraction from DOM
+function extractListToArray(listId) {
+    const list = document.getElementById(listId);
+    const items = list.querySelectorAll('li');
+    
+    return Array.from(items).map(item => ({
+        text: item.textContent,
+        value: item.getAttribute('data-value'),
+        index: Array.from(items).indexOf(item)
+    }));
+}
+            `;
+            
+            document.getElementById('valueCode').textContent = code;
+            document.getElementById('valueCode').style.display = 'block';
+        }
+        
+        // ===== DATA STRUCTURES WITH DOM =====
+        
+        function createDataStructure() {
+            const dataType = document.getElementById('dataType').value;
+            const variableName = document.getElementById('variableName').value.trim();
+            const dataContent = document.getElementById('dataContent').value.trim();
+            
+            if (!variableName || !dataContent) {
+                alert('Please enter a variable name and data content.');
+                return;
+            }
+            
+            try {
+                const parsedData = JSON.parse(dataContent);
+                dataStorage[variableName] = parsedData;
+                currentData = parsedData;
+                currentDataName = variableName;
+                
+                const isArray = Array.isArray(parsedData);
+                
+                const result = `✅ ${isArray ? 'Array' : 'Object'} "${variableName}" created successfully!
+
+Data Type: ${isArray ? 'Array' : 'Object'}
+Variable Name: ${variableName}
+
+${isArray ? 'Array' : 'Object'} Structure:
+${JSON.stringify(parsedData, null, 2)}
+
+${isArray ? 'Array' : 'Object'} Properties:
+• Length/Keys: ${isArray ? parsedData.length : Object.keys(parsedData).length}
+• ${isArray ? 'Elements' : 'Properties'}: ${isArray ? 
+    parsedData.map((item, index) => `[${index}] = ${JSON.stringify(item)}`).join(', ') :
+    Object.keys(parsedData).map(key => `${key}: ${JSON.stringify(parsedData[key])}`).join(', ')
+}
+
+Available Operations:
+${isArray ? 
+    '• Index access: ' + variableName + '[index]\n• join(): Convert to string\n• pop(): Remove last element\n• push(): Add element' :
+    '• Key access: ' + variableName + '.key or ' + variableName + '["key"]\n• Object.keys(): Get all keys\n• Object.values(): Get all values'
+}`;
+                
+                showResult('dataResults', result);
+                
+            } catch (error) {
+                alert('Invalid JSON format. Please check your data content.');
+            }
+        }
+        
+        function displayInDOM() {
+            if (!currentData || !currentDataName) {
+                alert('Please create a data structure first.');
+                return;
+            }
+            
+            const format = document.getElementById('displayFormat').value;
+            const container = document.getElementById('dynamicContent');
+            
+            let html = '';
+            
+            const isArray = Array.isArray(currentData);
+            
+            switch (format) {
+                case 'table':
+                    html = generateTableHTML(currentData, isArray);
+                    break;
+                case 'list':
+                    html = generateListHTML(currentData, isArray);
+                    break;
+                case 'cards':
+                    html = generateCardHTML(currentData, isArray);
+                    break;
+                case 'json':
+                    html = `<pre style="background: #2d3748; color: #e2e8f0; padding: 20px; border-radius: 8px; overflow-x: auto;">${JSON.stringify(currentData, null, 2)}</pre>`;
+                    break;
+            }
+            
+            container.innerHTML = `
+                <h3>📊 ${currentDataName} - ${format.charAt(0).toUpperCase() + format.slice(1)} Display</h3>
+                ${html}
+            `;
+        }
+        
+        function generateTableHTML(data, isArray) {
+            if (isArray) {
+                return `
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Index</th><th>Value</th><th>Type</th></tr>
+                        </thead>
+                        <tbody>
+                            ${data.map((item, index) => `
+                                <tr>
+                                    <td>[${index}]</td>
+                                    <td>${JSON.stringify(item)}</td>
+                                    <td>${typeof item}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>`;
+            } else {
+                return `
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Key</th><th>Value</th><th>Type</th></tr>
+                        </thead>
+                        <tbody>
+                            ${Object.entries(data).map(([key, value]) => `
+                                <tr>
+                                    <td>${key}</td>
+                                    <td>${JSON.stringify(value)}</td>
+                                    <td>${typeof value}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>`;
+            }
+        }
+        
+        function generateListHTML(data, isArray) {
+            if (isArray) {
+                return `
+                    <ul style="list-style-type: decimal;">
+                        ${data.map((item, index) => `
+                            <li><strong>Index ${index}:</strong> ${JSON.stringify(item)} <em>(${typeof item})</em></li>
+                        `).join('')}
+                    </ul>`;
+            } else {
+                return `
+                    <ul style="list-style-type: disc;">
+                        ${Object.entries(data).map(([key, value]) => `
+                            <li><strong>${key}:</strong> ${JSON.stringify(value)} <em>(${typeof value})</em></li>
+                        `).join('')}
+                    </ul>`;
+            }
+        }
+        
+        function generateCardHTML(data, isArray) {
+            if (isArray) {
+                return `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        ${data.map((item, index) => `
+                            <div class="object-display">
+                                <h4>Index [${index}]</h4>
+                                <p><strong>Value:</strong> ${JSON.stringify(item)}</p>
+                                <p><strong>Type:</strong> ${typeof item}</p>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            } else {
+                return `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                        ${Object.entries(data).map(([key, value]) => `
+                            <div class="object-display">
+                                <h4>${key}</h4>
+                                <p><strong>Value:</strong> ${JSON.stringify(value)}</p>
+                                <p><strong>Type:</strong> ${typeof value}</p>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            }
+        }
+        
+        function accessDataValues() {
+            if (!currentData || !currentDataName) {
+                alert('Please create a data structure first.');
+                return;
+            }
+            
+            const method = document.getElementById('accessMethod').value;
+            const isArray = Array.isArray(currentData);
+            
+            let result = `🔍 Data Access Method: ${method}
+
+Variable: ${currentDataName}
+Type: ${isArray ? 'Array' : 'Object'}
+`;
+            
+            switch (method) {
+                case 'keys':
+                    if (!isArray) {
+                        const keys = Object.keys(currentData);
+                        result += `
+Object.keys() Result:
+Keys Array: [${keys.map(k => `"${k}"`).join(', ')}]
+Total Keys: ${keys.length}
+
+Access Each Key:
+${keys.map((key, index) => `${index + 1}. ${currentDataName}.${key} = ${JSON.stringify(currentData[key])}`).join('\n')}`;
+                    } else {
+                        result += `
+❌ Object.keys() not applicable to arrays.
+For arrays, use index access: ${currentDataName}[index]`;
+                    }
+                    break;
+                    
+                case 'values':
+                    if (!isArray) {
+                        const values = Object.values(currentData);
+                        result += `
+Object.values() Result:
+Values Array: [${values.map(v => JSON.stringify(v)).join(', ')}]
+Total Values: ${values.length}
+
+Value Details:
+${values.map((value, index) => `${index + 1}. ${JSON.stringify(value)} (${typeof value})`).join('\n')}`;
+                    } else {
+                        result += `
+❌ Object.values() not applicable to arrays.
+Array values are accessed by index: ${currentDataName}[0], ${currentDataName}[1], etc.`;
+                    }
+                    break;
+                    
+                case 'entries':
+                    if (!isArray) {
+                        const entries = Object.entries(currentData);
+                        result += `
+Object.entries() Result:
+Entries Array: ${JSON.stringify(entries, null, 2)}
+
+Key-Value Pairs:
+${entries.map(([key, value], index) => `${index + 1}. ["${key}", ${JSON.stringify(value)}]`).join('\n')}`;
+                    } else {
+                        const entries = currentData.entries ? Array.from(currentData.entries()) : currentData.map((val, idx) => [idx, val]);
+                        result += `
+Array.entries() Result:
+${entries.map(([index, value]) => `[${index}, ${JSON.stringify(value)}]`).join('\n')}`;
+                    }
+                    break;
+                    
+                case 'index':
+                    if (isArray) {
+                        result += `
+Array Index Access:
+Length: ${currentData.length}
+Valid Indices: 0 to ${currentData.length - 1}
+
+Index Access Examples:
+${currentData.map((value, index) => `${currentDataName}[${index}] = ${JSON.stringify(value)}`).join('\n')}`;
+                    } else {
+                        result += `
+❌ Index access not applicable to objects.
+Use key access: ${currentDataName}.key or ${currentDataName}["key"]`;
+                    }
+                    break;
+                    
+                case 'join':
+                    if (isArray) {
+                        const joined = currentData.join();
+                        const joinedCustom = currentData.join(' | ');
+                        result += `
+Array.join() Results:
+Default join(): "${joined}"
+Custom join(' | '): "${joinedCustom}"
+
+JavaScript Code:
+${currentDataName}.join()     // "${joined}"
+${currentDataName}.join(' | ')  // "${joinedCustom}"`;
+                    } else {
+                        result += `
+❌ join() method not applicable to objects.
+Convert to array first: Object.values(${currentDataName}).join()`;
+                    }
+                    break;
+                    
+                case 'pop':
+                    if (isArray) {
+                        const originalLength = currentData.length;
+                        const poppedElement = currentData.pop();
+                        result += `
+Array.pop() Result:
+Popped Element: ${JSON.stringify(poppedElement)}
+Original Length: ${originalLength}
+New Length: ${currentData.length}
+
+Updated Array: [${currentData.map(v => JSON.stringify(v)).join(', ')}]
+
+JavaScript Code:
+const popped = ${currentDataName}.pop();  // Returns ${JSON.stringify(poppedElement)}`;
+                    } else {
+                        result += `
+❌ pop() method not applicable to objects.
+Use delete operator: delete ${currentDataName}.propertyName`;
+                    }
+                    break;
+            }
+            
+            showResult('dataResults', result);
+        }
+        
+        function showDataCode() {
+            const code = `
+// ===== OBJECTS & ARRAYS WITH DOM INTEGRATION =====
+
+// 1. Creating Data Structures
+const studentInfo = {
+    name: "Alice Johnson",
+    age: 22,
+    courses: ["Math", "Physics", "Chemistry"],
+    grades: {"Math": "A", "Physics": "B+", "Chemistry": "A-"}
+};
+
+const coursesList = ["Math", "Physics", "Chemistry", "Biology", "English"];
+
+// 2. Object Access Methods
+console.log(studentInfo.name);           // "Alice Johnson"
+console.log(studentInfo["age"]);         // 22
+console.log(studentInfo.courses[0]);     // "Math"
+console.log(studentInfo.grades.Math);    // "A"
+
+// Object.keys(), Object.values(), Object.entries()
+const keys = Object.keys(studentInfo);     // ["name", "age", "courses", "grades"]
+const values = Object.values(studentInfo); // ["Alice Johnson", 22, [...], {...}]
+const entries = Object.entries(studentInfo); // [["name", "Alice Johnson"], ...]
+
+// 3. Array Access Methods
+console.log(coursesList[0]);           // "Math"
+console.log(coursesList.length);       // 5
+
+// Array methods
+const joined = coursesList.join(', '); // "Math, Physics, Chemistry, Biology, English"
+const lastCourse = coursesList.pop();  // "English" (modifies array)
+coursesList.push("History");           // Adds "History" to end
+
+// 4. Displaying Data in DOM
+function displayObjectAsTable(obj, containerId) {
+    const container = document.getElementById(containerId);
+    const entries = Object.entries(obj);
+    
+    const tableHTML = \`
+        <table class="data-table">
+            <thead><tr><th>Property</th><th>Value</th><th>Type</th></tr></thead>
+            <tbody>
+                \${entries.map(([key, value]) => \`
+                    <tr>
+                        <td>\${key}</td>
+                        <td>\${JSON.stringify(value)}</td>
+                        <td>\${typeof value}</td>
+                    </tr>
+                \`).join('')}
+            </tbody>
+        </table>
+    \`;
+    
+    container.innerHTML = tableHTML;
+}
+
+function displayArrayAsList(arr, containerId) {
+    const container = document.getElementById(containerId);
+    
+    const listHTML = \`
+        <ul>
+            \${arr.map((item, index) => \`
+                <li>[\${index}]: \${JSON.stringify(item)}</li>
+            \`).join('')}
+        </ul>
+    \`;
+    
+    container.innerHTML = listHTML;
+}
+
+// 5. Dynamic Content Generation
+function createDynamicContent(data, format) {
+    const isArray = Array.isArray(data);
+    
+    switch (format) {
+        case 'cards':
+            if (isArray) {
+                return data.map((item, index) => \`
+                    <div class="card">
+                        <h3>Item \${index}</h3>
+                        <p>\${JSON.stringify(item)}</p>
+                    </div>
+                \`).join('');
+            } else {
+                return Object.entries(data).map(([key, value]) => \`
+                    <div class="card">
+                        <h3>\${key}</h3>
+                        <p>\${JSON.stringify(value)}</p>
+                    </div>
+                \`).join('');
+            }
+        
+        case 'json':
+            return \`<pre>\${JSON.stringify(data, null, 2)}</pre>\`;
+    }
+}
+
+// 6. Interactive Data Manipulation
+function addPropertyToObject(obj, key, value) {
+    obj[key] = value;
+    return obj;
+}
+
+function addElementToArray(arr, element) {
+    arr.push(element);
+    return arr;
+}
+
+// 7. Form Data to Object/Array
+function formToObject(formId) {
+    const form = document.getElementById(formId);
+    const formData = new FormData(form);
+    const obj = {};
+    
+    for (let [key, value] of formData.entries()) {
+        obj[key] = value;
+    }
+    
+    return obj;
+}
+
+// 8. DOM Elements to Data Structures
+function listToArray(listId) {
+    const list = document.getElementById(listId);
+    const items = list.querySelectorAll('li');
+    
+    return Array.from(items).map(item => item.textContent);
+}
+
+function tableToObject(tableId) {
+    const table = document.getElementById(tableId);
+    const rows = table.querySelectorAll('tbody tr');
+    const obj = {};
+    
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const key = cells[0].textContent;
+        const value = cells[1].textContent;
+        obj[key] = value;
+    });
+    
+    return obj;
+}
+
+// Usage Examples:
+displayObjectAsTable(studentInfo, 'tableContainer');
+displayArrayAsList(coursesList, 'listContainer');
+
+const dynamicHTML = createDynamicContent(studentInfo, 'cards');
+document.getElementById('dynamicContent').innerHTML = dynamicHTML;
+            `;
+            
+            document.getElementById('dataCode').textContent = code;
+            document.getElementById('dataCode').style.display = 'block';
+        }
+        
+        // ===== INTERACTIVE MANIPULATION =====
+        
+        function addProperty() {
+            if (!currentData || !currentDataName) {
+                alert('Please create a data structure first.');
+                return;
+            }
+            
+            const key = document.getElementById('newKey').value.trim();
+            const value = document.getElementById('newValue').value.trim();
+            
+            if (!key || !value) {
+                alert('Please enter both key and value.');
+                return;
+            }
+            
+            const isArray = Array.isArray(currentData);
+            
+            if (isArray) {
+                // For arrays, treat key as an element to push
+                currentData.push(value);
+                const result = `✅ Element Added to Array!
+
+Array: ${currentDataName}
+New Element: "${value}"
+New Length: ${currentData.length}
+Position: [${currentData.length - 1}]
+
+Updated Array: [${currentData.map(v => `"${v}"`).join(', ')}]
+
+JavaScript Code: ${currentDataName}.push("${value}");`;
+                showResult('interactiveResults', result);
+                
+            } else {
+                // For objects, add the key-value pair
+                currentData[key] = value;
+                const result = `✅ Property Added to Object!
+
+Object: ${currentDataName}
+New Property: ${key}
+New Value: "${value}"
+
+Updated Object:
+${JSON.stringify(currentData, null, 2)}
+
+JavaScript Code: ${currentDataName}.${key} = "${value}";
+Alternative: ${currentDataName}["${key}"] = "${value}";`;
+                showResult('interactiveResults', result);
+            }
+            
+            // Clear inputs
+            document.getElementById('newKey').value = '';
+            document.getElementById('newValue').value = '';
+        }
+        
+        function removeProperty() {
+            if (!currentData || !currentDataName) {
+                alert('Please create a data structure first.');
+                return;
+            }
+            
+            const key = document.getElementById('newKey').value.trim();
+            
+            if (!key) {
+                alert('Please enter a key/index to remove.');
+                return;
+            }
+            
+            const isArray = Array.isArray(currentData);
+            
+            if (isArray) {
+                const index = parseInt(key);
+                if (isNaN(index) || index < 0 || index >= currentData.length) {
+                    alert('Please enter a valid array index.');
+                    return;
+                }
+                
+                const removedElement = currentData.splice(index, 1)[0];
+                const result = `✅ Element Removed from Array!
+
+Array: ${currentDataName}
+Removed Index: [${index}]
+Removed Element: "${removedElement}"
+New Length: ${currentData.length}
+
+Updated Array: [${currentData.map(v => `"${v}"`).join(', ')}]
+
+JavaScript Code: ${currentDataName}.splice(${index}, 1);`;
+                showResult('interactiveResults', result);
+                
+            } else {
+                if (!(key in currentData)) {
+                    alert('Property does not exist in the object.');
+                    return;
+                }
+                
+                const removedValue = currentData[key];
+                delete currentData[key];
+                
+                const result = `✅ Property Removed from Object!
+
+Object: ${currentDataName}
+Removed Property: ${key}
+Removed Value: "${removedValue}"
+Remaining Keys: ${Object.keys(currentData).length}
+
+Updated Object:
+${JSON.stringify(currentData, null, 2)}
+
+JavaScript Code: delete ${currentDataName}.${key};
+Alternative: delete ${currentDataName}["${key}"];`;
+                showResult('interactiveResults', result);
+            }
+            
+            document.getElementById('newKey').value = '';
+        }
+        
+        function pushToArray() {
+            if (!currentData || !Array.isArray(currentData)) {
+                alert('Please create an array first.');
+                return;
+            }
+            
+            const element = document.getElementById('arrayElement').value.trim();
+            
+            if (!element) {
+                alert('Please enter an element to push.');
+                return;
+            }
+            
+            const oldLength = currentData.length;
+            currentData.push(element);
+            
+            const result = `✅ Element Pushed to Array!
+
+Array: ${currentDataName}
+New Element: "${element}"
+Old Length: ${oldLength}
+New Length: ${currentData.length}
+New Index: [${currentData.length - 1}]
+
+Updated Array: [${currentData.map(v => `"${v}"`).join(', ')}]
+
+JavaScript Code: ${currentDataName}.push("${element}");`;
+            
+            showResult('interactiveResults', result);
+            document.getElementById('arrayElement').value = '';
+        }
+        
+        function popFromArray() {
+            if (!currentData || !Array.isArray(currentData)) {
+                alert('Please create an array first.');
+                return;
+            }
+            
+            if (currentData.length === 0) {
+                alert('Array is empty, cannot pop.');
+                return;
+            }
+            
+            const oldLength = currentData.length;
+            const poppedElement = currentData.pop();
+            
+            const result = `✅ Element Popped from Array!
+
+Array: ${currentDataName}
+Popped Element: "${poppedElement}"
+Old Length: ${oldLength}
+New Length: ${currentData.length}
+
+Updated Array: [${currentData.map(v => `"${v}"`).join(', ')}]
+
+JavaScript Code: 
+const popped = ${currentDataName}.pop(); // Returns "${poppedElement}"`;
+            
+            showResult('interactiveResults', result);
+        }
+        
+        function joinArrayDisplay() {
+            if (!currentData || !Array.isArray(currentData)) {
+                alert('Please create an array first.');
+                return;
+            }
+            
+            const defaultJoin = currentData.join();
+            const customJoin = currentData.join(' | ');
+            const spaceJoin = currentData.join(' ');
+            
+            // Display in DOM as well
+            const container = document.getElementById('dynamicContent');
+            container.innerHTML = `
+                <h3>🔗 Array Join Display Results</h3>
+                <div class="array-display">
+                    <h4>Original Array:</h4>
+                    <p>[${currentData.map(v => `"${v}"`).join(', ')}]</p>
+                    
+                    <h4>Join Results:</h4>
+                    <p><strong>Default join():</strong> "${defaultJoin}"</p>
+                    <p><strong>Custom join(' | '):</strong> "${customJoin}"</p>
+                    <p><strong>Space join(' '):</strong> "${spaceJoin}"</p>
+                </div>
+            `;
+            
+            const result = `🔗 Array Join Results!
+
+Array: ${currentDataName}
+Original: [${currentData.map(v => `"${v}"`).join(', ')}]
+
+Join Results:
+• Default join(): "${defaultJoin}"
+• Custom join(' | '): "${customJoin}"
+• Space join(' '): "${spaceJoin}"
+
+JavaScript Code:
+${currentDataName}.join()        // "${defaultJoin}"
+${currentDataName}.join(' | ')   // "${customJoin}"
+${currentDataName}.join(' ')     // "${spaceJoin}"
+
+The join() method creates a string by concatenating all array elements with the specified separator.`;
+            
+            showResult('interactiveResults', result);
+        }
+        
+        // ===== UTILITY FUNCTIONS =====
+        
+        function highlightElement(element) {
+            if (!element) return;
+            
+            element.classList.add('highlight');
+            setTimeout(() => {
+                element.classList.remove('highlight');
+            }, 3000);
+        }
+        
+        function showResult(elementId, content) {
+            const element = document.getElementById(elementId);
+            element.textContent = content;
+            element.style.display = 'block';
+        }
+        
+        // ===== INITIALIZATION =====
+        
+        window.onload = function() {
+            // Create initial data structures
+            dataStorage.studentInfo = {
+                name: "Alice Johnson",
+                age: 22,
+                courses: ["Math", "Physics", "Chemistry"],
+                grades: {"Math": "A", "Physics": "B+", "Chemistry": "A-"},
+                contact: {
+                    email: "alice@university.edu",
+                    phone: "123-456-7890"
+                }
+            };
+            
+            dataStorage.coursesList = ["Math", "Physics", "Chemistry", "Biology", "English"];
+            
+            currentData = dataStorage.studentInfo;
+            currentDataName = 'studentInfo';
+            
+            // Show initial examples
+            extractElementValues();
+            displayInDOM();
+        };
+    </script>
+</body>
+</html>
+                
